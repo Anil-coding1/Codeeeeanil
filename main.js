@@ -1,17 +1,14 @@
-// --- YOUR EXACT COORDINATES ---
 const SPAWN_POS = new Array(-18.22, 0.6, -400.75);
 const DESPAWN_POS = new Array(-18.67, 0.6, -339.25);
 
 const MOVE_SPEED = 2.5;
 const SPAWN_EVERY = 2.5;
-const INCOME_PERCENT = 0.035; // 3.5% of block cost per second in inventory
-const LUCK_DURATION_SEC = 1800; // 30:00 minutes
-const EVENT_DURATION_SEC = 600; // 10:00 minutes
+const INCOME_PERCENT = 0.035;
+const LUCK_DURATION_SEC = 1800;
+const EVENT_DURATION_SEC = 600;
 const Z = Number(0);
 
-// --- ADMIN LIST ---
-const ADMINS = new Array("ItzMix", "_Yello", "AsaYT", "_zach__", "ItzKingBloxd", "_itzIzzy_", "_W4R");
-const OWNER_NAME = "ItzMix";
+const ADMINS = new Array();
 
 let serverLuck = 1;
 let luckSecondsLeft = Z;
@@ -19,7 +16,6 @@ let activeMutationEvent = null;
 let eventSecondsLeft = Z;
 let secondsUntilNextEvent = 3000;
 
-// Converts "#RRGGBB" + alpha into [r, g, b, alpha]
 function rgba(hex, alpha) {
     const clean = hex.replace("#", "");
     const r = parseInt(clean.substring(0, 2), 16);
@@ -28,7 +24,6 @@ function rgba(hex, alpha) {
     return new Array(r, g, b, alpha);
 }
 
-// --- STANDARD MUTATIONS ---
 const MUTATIONS = new Array(
     {
         id: "gold",
@@ -72,7 +67,6 @@ const MUTATIONS = new Array(
     }
 );
 
-// --- EVENT MUTATIONS (30% spawn chance during active 10-min event) ---
 const EVENT_MUTATIONS = new Array(
     {
         id: "shadow",
@@ -120,7 +114,6 @@ const EVENT_MUTATIONS = new Array(
 
 const ALL_MUTATIONS = MUTATIONS.concat(EVENT_MUTATIONS);
 
-// --- RARITY COLORS ---
 const RARITY_COLORS = {
     Common: "#B0B0B0",
     Uncommon: "#55FF55",
@@ -135,7 +128,6 @@ const RARITY_COLORS = {
     Admin: "#00FFFF"
 };
 
-// --- AURA THEMES FOR ADMIN SPAWNS ---
 const AURA_THEMES = {
     frozen: {
         burstStart1: rgba("#00FFFF", 1),
@@ -163,49 +155,31 @@ const AURA_THEMES = {
     }
 };
 
-// Dev Block palette
 const DEV_BLOCK_HEX = new Array(
     "#0033CC", "#0066FF", "#2299FF", "#55CCFF",
     "#00FFFF", "#00CED1", "#008B8B", "#20B2AA",
     "#C0C8D8", "#E6ECF5"
 );
 
-// H4CK3R palette
 const HACKER_HEX = new Array(
     "#003B00", "#006611", "#00AA22", "#00FF41",
     "#660011", "#883300", "#776600", "#004D1A",
     "#003D66", "#220066", "#4D0066", "#111A11"
 );
 
-// Light + Deep Rainbow hex palette for ItzMix
-const ITZMIX_RAINBOW_HEX = new Array(
-    "#FF2244", "#FF7788",
-    "#FF8800", "#FFBB66",
-    "#FFEE00", "#FFF788",
-    "#22EE44", "#88FF99",
-    "#00BBFF", "#88E5FF",
-    "#5533FF", "#9988FF",
-    "#CC22FF", "#EE88FF"
-);
-
-// Dark Rainbow hex palette for Luck x10+
 const DARK_RAINBOW_HEX = new Array(
     "#990022", "#B34700", "#998800", "#006622", "#005588", "#2B1980", "#660080"
 );
 
-// 5 pastel Limited aura hex colors
 const LIMITED_PASTEL_HEX = new Array("#FFB4B9", "#FFF0AF", "#B4E1FF", "#EBF0F5", "#B4FFC3");
 
-// Secret aura hex colors
 const SECRET_HEX = new Array("#55148C", "#2D0C4B", "#0F0F14", "#C3C8D2", "#6E6E7D");
 
-// 10 shiny shades of yellow, gold, silver, and white for OG spawns
 const OG_SHINY_HEX = new Array(
     "#FFF550", "#FFD728", "#FFFA8C", "#FFE66E", "#FFFFFF",
     "#FFFCE1", "#E6EBF5", "#D2DAE6", "#F5C31E", "#F0F5FF"
 );
 
-// --- RARITY POOLS ---
 const RARITY_POOLS = new Array(
     {
         rarity: "Common",
@@ -373,19 +347,6 @@ const RARITY_POOLS = new Array(
                 glowTag: true,
                 weight: 100,
                 auraTheme: "hacker"
-            },
-            {
-                blockName: "Blue Neon",
-                displayTitle: "[OWNER] ItzMix",
-                cost: 5e11,
-                costLabel: "$500B",
-                hyperIcon: true,
-                isItzMixPerson: true,
-                rainbowTag: true,
-                glowTag: true,
-                grantsVip: true,
-                weight: 100,
-                auraTheme: "itzmix"
             }
         )
     }
@@ -439,7 +400,6 @@ function pickWeighted(list, weightKey) {
     }
     return list.at(Z);
 }
-// 30% chance for active event mutation (Shadow/Candy/Magma), otherwise standard mutation rolls
 function rollMutation() {
     if (activeMutationEvent && eventSecondsLeft > Z) {
         if (Math.random() < 0.30) {
@@ -485,7 +445,6 @@ function findBlockEntry(searchName) {
             if (
                 item.blockName.toLowerCase() === q ||
                 titleMatch === q ||
-                (q === "itzmix" && item.isItzMixPerson) ||
                 (q === "hacker" && item.hackerTag)
             ) {
                 return { rarity: tier.rarity, item: item };
@@ -510,10 +469,7 @@ function getBlockByTypeOrTitle(blockType, customName) {
             if (cleanTitle && item.displayTitle && item.displayTitle === cleanTitle) {
                 return { item: item, mutation: foundMut };
             }
-            if (item.blockName === blockType && !item.isItzMixPerson) {
-                return { item: item, mutation: foundMut };
-            }
-            if (item.isItzMixPerson && cleanTitle === "[OWNER] ItzMix") {
+            if (item.blockName === blockType) {
                 return { item: item, mutation: foundMut };
             }
         }
@@ -535,7 +491,6 @@ function getInventoryIncomePerSec(playerId) {
     }
     return invIncome;
 }
-// Colored Mutation Bar directly below the top nametag, padded to match the top label's width
 function createMutationBarEntity(x, y, z, mutation, targetCharLen) {
     try {
         const barId = api.attemptCreateMeshEntity(
@@ -591,7 +546,6 @@ function playMutationFaintGlow(x, y, z, mutation) {
         blendMode: 1
     });
 }
-// Bigger crown resting on top of block with invisible NPC body
 function createFloatingCrownEntity(x, y, z, hatTex) {
     try {
         const crownId = api.attemptCreateMeshEntity(
@@ -633,22 +587,6 @@ function createFloatingCrownEntity(x, y, z, hatTex) {
         }
     } catch (e) { }
     return null;
-}
-function animatePersonWalk(entityId, timeMs) {
-    const legDeg = Math.sin(timeMs / 130) * 42;
-    const armDeg = Math.sin(timeMs / 130) * 34;
-    try { api.setEntityNodeRotation(entityId, "LegLeftMesh", legDeg, Z, Z); } catch (e) { }
-    try { api.setEntityNodeRotation(entityId, "LegRightMesh", -legDeg, Z, Z); } catch (e) { }
-    try { api.setEntityNodeRotation(entityId, "ArmLeftMesh", -armDeg, Z, Z); } catch (e) { }
-    try { api.setEntityNodeRotation(entityId, "ArmRightMesh", armDeg, Z, Z); } catch (e) { }
-}
-function buildRainbowTextParts(text) {
-    const parts = new Array();
-    for (let i = Z; i < text.length; i++) {
-        const hex = ITZMIX_RAINBOW_HEX.at(i % ITZMIX_RAINBOW_HEX.length);
-        parts.push({ str: text.charAt(i), style: { color: hex, fontWeight: "bold" } });
-    }
-    return parts;
 }
 function buildHackerTextParts(text) {
     const glitchPalette = new Array("#00FF41", "#008F11", "#880015", "#00CC33", "#4B0082", "#00FF41", "#1B4D1B");
@@ -700,128 +638,6 @@ function broadcastLimitedGradientMessage(text) {
     api.broadcastMessage(parts);
 }
 
-// 1. ItzMix Spawn Burst & Big 3D Orbiting Rainbow Ball Aura
-function playItzMixSpawnBurst(x, y, z) {
-    for (const hex of ITZMIX_RAINBOW_HEX) {
-        const col = rgba(hex, 1);
-        const fadeCol = rgba(hex, Z);
-
-        api.playParticleEffect({
-            dir1: new Array(-4.8, 0.5, -4.8),
-            dir2: new Array(4.8, 5.4, 4.8),
-            pos1: new Array(x - 0.4, y - 0.2, z - 0.4),
-            pos2: new Array(x + 0.4, y + 0.8, z + 0.4),
-            texture: "glint",
-            minLifeTime: 2.0,
-            maxLifeTime: 3.2,
-            minEmitPower: 3.0,
-            maxEmitPower: 6.6,
-            minSize: 0.28,
-            maxSize: 0.48,
-            manualEmitCount: 22,
-            gravity: new Array(Z, -1.4, Z),
-            colorGradients: new Array(
-                { timeFraction: Z, minColor: col, maxColor: col },
-                { timeFraction: 0.7, minColor: col, maxColor: col },
-                { timeFraction: 1, minColor: fadeCol, maxColor: fadeCol }
-            ),
-            velocityGradients: new Array(
-                { timeFraction: Z, factor: 1, factor2: 1 },
-                { timeFraction: 1, factor: 0.14, factor2: 0.24 }
-            ),
-            blendMode: 1
-        });
-
-        api.playParticleEffect({
-            dir1: new Array(-4.4, 0.6, -4.4),
-            dir2: new Array(4.4, 5.0, 4.4),
-            pos1: new Array(x - 0.4, y - 0.2, z - 0.4),
-            pos2: new Array(x + 0.4, y + 0.8, z + 0.4),
-            texture: "bubble",
-            minLifeTime: 2.2,
-            maxLifeTime: 3.4,
-            minEmitPower: 2.4,
-            maxEmitPower: 5.5,
-            minSize: 0.18,
-            maxSize: 0.3,
-            manualEmitCount: 18,
-            gravity: new Array(Z, -0.8, Z),
-            colorGradients: new Array(
-                { timeFraction: Z, minColor: col, maxColor: col },
-                { timeFraction: 0.7, minColor: col, maxColor: col },
-                { timeFraction: 1, minColor: fadeCol, maxColor: fadeCol }
-            ),
-            velocityGradients: new Array(
-                { timeFraction: Z, factor: 1, factor2: 1 },
-                { timeFraction: 1, factor: 0.18, factor2: 0.28 }
-            ),
-            blendMode: 1
-        });
-    }
-}
-
-function playItzMixOrbitAura(x, y, z) {
-    const step = Math.floor(api.now() / 100) % ITZMIX_RAINBOW_HEX.length;
-    for (let k = Z; k < 7; k++) {
-        const hex = ITZMIX_RAINBOW_HEX.at((step + k * 2) % ITZMIX_RAINBOW_HEX.length);
-        const col = rgba(hex, 1);
-        const fadeCol = rgba(hex, Z);
-
-        api.playParticleEffect({
-            dir1: new Array(-2.4, -2.4, -2.4),
-            dir2: new Array(2.4, 2.4, 2.4),
-            pos1: new Array(x - 1.3, y - 0.85, z - 1.3),
-            pos2: new Array(x + 1.3, y + 1.45, z + 1.3),
-            texture: "glint",
-            minLifeTime: 0.9,
-            maxLifeTime: 1.5,
-            minEmitPower: 0.65,
-            maxEmitPower: 1.6,
-            minSize: 0.22,
-            maxSize: 0.36,
-            manualEmitCount: 10,
-            gravity: new Array(Z, Z, Z),
-            colorGradients: new Array(
-                { timeFraction: Z, minColor: col, maxColor: col },
-                { timeFraction: 0.65, minColor: col, maxColor: col },
-                { timeFraction: 1, minColor: fadeCol, maxColor: fadeCol }
-            ),
-            velocityGradients: new Array(
-                { timeFraction: Z, factor: 1, factor2: 1 },
-                { timeFraction: 1, factor: 0.3, factor2: 0.5 }
-            ),
-            blendMode: 1
-        });
-
-        api.playParticleEffect({
-            dir1: new Array(-2.2, -2.2, -2.2),
-            dir2: new Array(2.2, 2.2, 2.2),
-            pos1: new Array(x - 1.3, y - 0.85, z - 1.3),
-            pos2: new Array(x + 1.3, y + 1.45, z + 1.3),
-            texture: "bubble",
-            minLifeTime: 0.95,
-            maxLifeTime: 1.55,
-            minEmitPower: 0.55,
-            maxEmitPower: 1.4,
-            minSize: 0.16,
-            maxSize: 0.28,
-            manualEmitCount: 8,
-            gravity: new Array(Z, 0.05, Z),
-            colorGradients: new Array(
-                { timeFraction: Z, minColor: col, maxColor: col },
-                { timeFraction: 0.65, minColor: col, maxColor: col },
-                { timeFraction: 1, minColor: fadeCol, maxColor: fadeCol }
-            ),
-            velocityGradients: new Array(
-                { timeFraction: Z, factor: 1, factor2: 1 },
-                { timeFraction: 1, factor: 0.3, factor2: 0.5 }
-            ),
-            blendMode: 1
-        });
-    }
-}
-
-// 1b. Dev Block (Custom Lobby Block)
 function playDevSpawnBurst(x, y, z) {
     for (const hex of DEV_BLOCK_HEX) {
         const col = rgba(hex, 1);
@@ -943,7 +759,6 @@ function playDevUnderAura(x, y, z) {
     });
 }
 
-// 1c. H4CK3R (Code Block)
 function playHackerSpawnBurst(x, y, z) {
     for (const hex of HACKER_HEX) {
         const col = rgba(hex, 1);
@@ -1061,7 +876,6 @@ function playHackerUnderAura(x, y, z) {
         });
     }
 }
-// 1d. Standard Admin Aura (Frozen+ / Fire+)
 function playAdminUnderAura(x, y, z, themeKey) {
     const t = AURA_THEMES[themeKey] || AURA_THEMES.frozen;
     api.playParticleEffect({
@@ -1119,7 +933,6 @@ function playAdminSpawnBurst(x, y, z, themeKey) {
     });
 }
 
-// 2. OG Spawn Burst & Big Under-Block Shimmer
 function playOgSpawnBurst(x, y, z) {
     for (const hex of OG_SHINY_HEX) {
         const col = rgba(hex, 1);
@@ -1263,7 +1076,6 @@ function playPlayerEquippedOgAura(x, y, z) {
         blendMode: 1
     });
 }
-// 3. Limited Spawn Burst & Big Under-Block Aura
 function playLimitedSpawnBurst(x, y, z) {
     for (const hex of LIMITED_PASTEL_HEX) {
         const col = rgba(hex, 1);
@@ -1374,7 +1186,6 @@ function playLimitedUnderAura(x, y, z) {
         });
     }
 }
-// 4. Secret Spawn Burst & Big Under-Block Aura
 function playSecretSpawnBurst(x, y, z) {
     for (const hex of SECRET_HEX) {
         const col = rgba(hex, 1);
@@ -1437,7 +1248,6 @@ function playSecretUnderAura(x, y, z) {
         });
     }
 }
-// 5. Sky Weather Particles for Mutation Events (Shadow / Candy / Magma)
 function playEventSkyParticles() {
     if (!activeMutationEvent) return;
     const minX = Math.min(SPAWN_POS.at(Z), DESPAWN_POS.at(Z)) - 14;
@@ -1474,7 +1284,6 @@ function playEventSkyParticles() {
         });
     }
 }
-// 6. Bigger Mutation Trail under mutated blocks during Shadow / Candy / Magma events
 function playEventMutationTrail(x, y, z, mutation) {
     for (const hex of mutation.glowHexes) {
         const col = rgba(hex, 0.9);
@@ -1559,9 +1368,6 @@ function refreshAllSidebars() {
 function applyNametag(playerId) {
     const playerName = api.getEntityName(playerId);
     const parts = new Array();
-    if (playerName === OWNER_NAME) {
-        parts.push({ str: "[OWNER] ", style: { color: "#00CED1", fontWeight: "bold" } });
-    }
     if (playerHasVip[playerId]) {
         parts.push({ str: "[VIP] ", style: { color: "#FFD700", fontWeight: "bold" } });
     }
@@ -1599,6 +1405,7 @@ function loadPlayer(playerId) {
     playerHasVip[playerId] = loadedHasVip;
     applyNametag(playerId);
     saveAndRefreshUI(playerId);
+}
     function startMutationEvent(mutObj, durationSec) {
         activeMutationEvent = mutObj;
         eventSecondsLeft = durationSec;
@@ -1810,11 +1617,8 @@ function loadPlayer(playerId) {
             }
         }
 
-        if (senderName === OWNER_NAME || playerHasVip[playerId]) {
+        if (playerHasVip[playerId]) {
             const chatParts = new Array();
-            if (senderName === OWNER_NAME) {
-                chatParts.push({ str: "[OWNER] ", style: { color: "#00CED1", fontWeight: "bold" } });
-            }
             if (playerHasVip[playerId]) {
                 chatParts.push({ str: "[VIP] ", style: { color: "#FFD700", fontWeight: "bold" } });
             }
@@ -1845,41 +1649,13 @@ function loadPlayer(playerId) {
         const plainLabel = mutPrefix + displayTitle + " [" + rarityName + "] [" + incomeText + "] [" + costText + "]";
 
         const sx = SPAWN_POS.at(Z);
-        const sy = chosenBlock.isItzMixPerson ? 0.1 : SPAWN_POS.at(1);
+        const sy = SPAWN_POS.at(1);
         const sz = SPAWN_POS.at(2);
-        let entityId = null;
-        if (chosenBlock.isItzMixPerson) {
-            entityId = api.attemptCreateMeshEntity(
-                "Person",
-                {
-                    size: 0.9,
-                    hideDist: 40,
-                    textures: {
-                        skin: "skin_0_12",
-                        head: "head_14_2",
-                        body: "body_30_0",
-                        shoes: "shoes_0_0",
-                        hat: "hat_28_0",
-                        eyes: "eyes_0_0",
-                        hands: "hands_0",
-                        legs: "legs_26_0"
-                    },
-                    meshOffset: new Array(Z, Z, Z),
-                    pose: "standing"
-                },
-                plainLabel
-            );
-            if (entityId) {
-                const yaw = Math.atan2(DESPAWN_POS.at(Z) - sx, DESPAWN_POS.at(2) - sz);
-                try { api.setEntityRotation(entityId, Z, yaw, Z); } catch (e) { }
-            }
-        } else {
-            entityId = api.attemptCreateMeshEntity(
-                "BloxdBlock",
-                { blockName: chosenBlock.blockName, size: new Array(0.75, 0.75, 0.75) },
-                plainLabel
-            );
-        }
+        const entityId = api.attemptCreateMeshEntity(
+            "BloxdBlock",
+            { blockName: chosenBlock.blockName, size: new Array(0.75, 0.75, 0.75) },
+            plainLabel
+        );
         if (!entityId) return;
         api.setPosition(entityId, sx, sy, sz);
         api.setTargetedPlayerSettingForEveryone(entityId, "interactable", true);
@@ -1893,10 +1669,7 @@ function loadPlayer(playerId) {
             tagParts.push({ icon: "hyper", style: { color: "#D580FF" } });
             tagParts.push({ str: " " });
         }
-        if (chosenBlock.rainbowTag) {
-            const rbParts = buildRainbowTextParts(displayTitle + " ");
-            for (const p of rbParts) tagParts.push(p);
-        } else if (chosenBlock.hackerTag) {
+        if (chosenBlock.hackerTag) {
             const hkParts = buildHackerTextParts(displayTitle + " ");
             for (const p of hkParts) tagParts.push(p);
         } else {
@@ -1914,14 +1687,12 @@ function loadPlayer(playerId) {
             crownId = createFloatingCrownEntity(sx, sy + 0.38, sz, chosenBlock.crownHatTex);
         }
         let mutBarId = null;
-        const mutBarOffsetY = chosenBlock.isItzMixPerson ? 1.56 : (chosenBlock.crownHatTex ? 0.66 : 0.36);
+        const mutBarOffsetY = chosenBlock.crownHatTex ? 0.66 : 0.36;
         if (mutation) {
             const baseTextLen = displayTitle.length + rarityName.length + incomeText.length + costText.length + 8;
             mutBarId = createMutationBarEntity(sx, sy + mutBarOffsetY, sz, mutation, baseTextLen);
         }
-        if (chosenBlock.auraTheme === "itzmix") {
-            playItzMixSpawnBurst(sx, sy + 0.5, sz);
-        } else if (chosenBlock.auraTheme === "dev") {
+        if (chosenBlock.auraTheme === "dev") {
             playDevSpawnBurst(sx, sy + 0.5, sz);
         } else if (chosenBlock.auraTheme === "hacker") {
             playHackerSpawnBurst(sx, sy + 0.5, sz);
@@ -1989,7 +1760,7 @@ function loadPlayer(playerId) {
             playerHasVip[playerId] = true;
             applyNametag(playerId);
             api.sendMessage(playerId, new Array(
-                { str: "You unlocked the [VIP] tag for purchasing ItzMix!", style: { color: "#FFD700", fontWeight: "bold" } }
+                { str: "You unlocked the [VIP] tag!", style: { color: "#FFD700", fontWeight: "bold" } }
             ));
         }
         const incomePerSec = getBlockIncomePerSec(item, playerId, mutation);
@@ -2047,9 +1818,7 @@ function loadPlayer(playerId) {
                                 playMutationFaintGlow(pos.at(Z), pos.at(1), pos.at(2), entry.mutation);
                             }
                         }
-                        if (entry.item.auraTheme === "itzmix") {
-                            playItzMixOrbitAura(pos.at(Z), pos.at(1) + 0.55, pos.at(2));
-                        } else if (entry.item.auraTheme === "dev") {
+                        if (entry.item.auraTheme === "dev") {
                             playDevUnderAura(pos.at(Z), pos.at(1), pos.at(2));
                         } else if (entry.item.auraTheme === "hacker") {
                             playHackerUnderAura(pos.at(Z), pos.at(1), pos.at(2));
@@ -2069,10 +1838,9 @@ function loadPlayer(playerId) {
         incomeTimer += dt;
         if (incomeTimer >= 1) {
             incomeTimer = Z;
-            const nowDate = new Date(now);
-            const estDate = new Date(nowDate.getTime() - 5 * 3600 * 1000);
-            const min = estDate.getUTCMinutes();
-            const sec = estDate.getUTCSeconds();
+            const estTime = now - 5 * 3600 * 1000;
+            const min = ((Math.floor(estTime / 60000) % 60) + 60) % 60;
+            const sec = ((Math.floor(estTime / 1000) % 60) + 60) % 60;
             if (min < 10) {
                 const remHourlySec = (9 - min) * 60 + (60 - sec);
                 if (!activeMutationEvent) {
@@ -2158,9 +1926,6 @@ function loadPlayer(playerId) {
                 }
                 if (entry.mutBarId) {
                     api.setPosition(entry.mutBarId, nextX, nextY + entry.mutBarOffsetY, nextZ);
-                }
-                if (entry.item && entry.item.isItzMixPerson) {
-                    animatePersonWalk(entry.id, now);
                 }
             }
         }
