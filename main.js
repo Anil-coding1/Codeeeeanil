@@ -1838,10 +1838,9 @@ function loadPlayer(playerId) {
         incomeTimer += dt;
         if (incomeTimer >= 1) {
             incomeTimer = Z;
-            const nowDate = new Date(now);
-            const estDate = new Date(nowDate.getTime() - 5 * 3600 * 1000);
-            const min = estDate.getUTCMinutes();
-            const sec = estDate.getUTCSeconds();
+            const estTime = now - 5 * 3600 * 1000;
+            const min = ((Math.floor(estTime / 60000) % 60) + 60) % 60;
+            const sec = ((Math.floor(estTime / 1000) % 60) + 60) % 60;
             if (min < 10) {
                 const remHourlySec = (9 - min) * 60 + (60 - sec);
                 if (!activeMutationEvent) {
